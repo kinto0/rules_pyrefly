@@ -1,0 +1,7 @@
+common --enable_bzlmod
+common --lockfile_mode=off
+
+test --test_output=errors
+
+build:pyrefly --aspects=//:aspects.bzl%pyrefly_aspect
+build:pyrefly --output_groups=pyrefly

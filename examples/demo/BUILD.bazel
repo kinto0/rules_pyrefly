@@ -1,0 +1,89 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+load(":generated_file.bzl", "generated_python_file")
+load("@rules_python//python:py_binary.bzl", "py_binary")
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+
+py_library(
+    name = "hello",
+    srcs = ["hello.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "suppressed",
+    srcs = ["suppressed.py"],
+    tags = ["no-pyrefly"],
+)
+
+py_library(
+    name = "with_stub",
+    srcs = ["with_stub.py"],
+    pyi_srcs = ["with_stub.pyi"],
+)
+
+py_library(
+    name = "with_imports",
+    srcs = ["with_imports.py"],
+    imports = ["custom_import_root"],
+)
+
+py_library(
+    name = "type_error",
+    srcs = ["type_error.py"],
+    tags = ["manual"],
+)
+
+generated_python_file(
+    name = "generated_py",
+    out = "generated.py",
+)
+
+py_binary(
+    name = "fake_pyrefly",
+    srcs = ["fake_pyrefly.py"],
+)
+
+py_library(
+    name = "generated_lib",
+    srcs = [":generated_py"],
+)
+
+py_library(
+    name = "uses_generated",
+    srcs = ["uses_generated.py"],
+    deps = [":generated_lib"],
+)
+
+py_library(
+    name = "uses_rules_python_runfiles",
+    srcs = ["uses_rules_python_runfiles.py"],
+    tags = ["manual"],
+    deps = ["@rules_python//python/runfiles"],
+)
+
+py_binary(
+    name = "demo_app",
+    srcs = ["demo_app.py"],
+    deps = [":hello"],
+)
+
+py_test(
+    name = "demo_test",
+    main = "demo_test.py",
+    srcs = ["demo_test.py"],
+    deps = [":hello"],
+)
