@@ -24,6 +24,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEMO_ROOT = REPO_ROOT / "examples" / "demo"
 BAZEL = os.environ.get("BAZEL", "bazel")
 ASPECT = "--aspects=//:aspects_test.bzl%pyrefly_aspect"
+RULES_PYTHON_IMPORT_ALL_FLAG = (
+    "--@rules_python//python/config_settings:"
+    "experimental_python_import_all_repositories"
+)
 
 GREEN_TARGETS = [
     "//:demo_app",
@@ -107,7 +111,33 @@ def assert_outputs(actual: list[str], expected: list[str]) -> None:
         raise AssertionError(f"expected outputs {expected!r}, got {actual!r}")
 
 
+def parse_bazel_major_version(output: str) -> int:
+    for line in reversed(output.splitlines()):
+        if line.startswith("bazel "):
+            version = line.removeprefix("bazel ")
+            try:
+                return int(version.split(".", 1)[0])
+            except ValueError:
+                break
+    raise AssertionError(f"could not parse Bazel version output {output!r}")
+
+
+def bazel_major_version() -> int:
+    result = run_bazel("--version", capture_output=True)
+    return parse_bazel_major_version(result.stdout)
+
+
+def import_all_repositories_flag(bazel_major: int, enabled: bool) -> str:
+    value = str(enabled).lower()
+    # Bazel 9 removed the native flag; rules_python provides the replacement.
+    if bazel_major < 9:
+        return f"--experimental_python_import_all_repositories={value}"
+    return f"{RULES_PYTHON_IMPORT_ALL_FLAG}={value}"
+
+
 def main() -> None:
+    bazel_major = bazel_major_version()
+
     run_bazel(
         "build",
         ASPECT,
@@ -122,7 +152,7 @@ def main() -> None:
 
     run_bazel(
         "build",
-        "--@rules_python//python/config_settings:experimental_python_import_all_repositories=false",
+        import_all_repositories_flag(bazel_major, enabled=False),
         ASPECT,
         "--output_groups=+pyrefly_input",
         *GREEN_TARGETS,
@@ -131,7 +161,7 @@ def main() -> None:
 
     run_bazel(
         "build",
-        "--@rules_python//python/config_settings:experimental_python_import_all_repositories=true",
+        import_all_repositories_flag(bazel_major, enabled=True),
         ASPECT,
         "--output_groups=+pyrefly_input",
         "//:uses_rules_python_runfiles",
@@ -143,7 +173,7 @@ def main() -> None:
 
     run_bazel(
         "build",
-        "--@rules_python//python/config_settings:experimental_python_import_all_repositories=false",
+        import_all_repositories_flag(bazel_major, enabled=False),
         ASPECT,
         "--output_groups=+pyrefly_input",
         "//:uses_rules_python_runfiles",

@@ -153,7 +153,7 @@ def _target_info(target, ctx):
     }
 
 def _python_import_all_repositories(ctx):
-    if hasattr(ctx.fragments, "bazel_py"):
+    if hasattr(ctx.fragments, "py") and hasattr(ctx.fragments, "bazel_py"):
         return ctx.fragments.bazel_py.python_import_all_repositories
     return ctx.attr._python_import_all_repositories_flag[BuildSettingInfo].value
 
@@ -378,7 +378,7 @@ def pyrefly(
         attr_aspects = ["deps"],
         attrs = attrs,
         doc = "Run Pyrefly over Python targets.",
-        fragments = ["bazel_py"],
+        fragments = ["py", "bazel_py"],
         required_providers = [PyInfo],
         toolchains = toolchains,
     )
