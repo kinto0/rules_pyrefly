@@ -16,12 +16,37 @@ We actively welcome your pull requests.
 2. If you've added code that should be tested, add tests.
 3. If you've changed behavior, update the documentation in `README.md` and
    `docs/`.
-4. Ensure the test suite passes:
+4. If the change is user-visible, add an entry under `Unreleased` in
+   `CHANGELOG.md`.
+5. Ensure the test suite passes:
    - `bazel build //...`
    - `bazel run @buildifier_prebuilt//:buildifier -- -mode=check -r .`
+   - `python -m unittest discover -s tests -p "test_*.py"`
    - `python tests/verify_demo.py`
-5. Make sure your code is formatted (`buildifier` for Starlark).
-6. If you haven't already, complete the Contributor License Agreement ("CLA").
+6. Make sure your code is formatted (`buildifier` for Starlark).
+7. If you haven't already, complete the Contributor License Agreement ("CLA").
+
+## Changelog and Releases
+
+`CHANGELOG.md` is the source of truth for curated user-facing change history.
+Add an entry in the same pull request that introduces the change. Use an
+`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Performance`, `Security`,
+or `Experimental` heading, and link the public pull request or commit and
+credit the contributor when applicable. Do not add entries for internal-only
+changes, refactoring, formatting, tests, or CI unless they affect users.
+
+To prepare a release:
+
+1. Choose the release version.
+2. Set the same version in the root `MODULE.bazel`.
+3. Move the relevant `Unreleased` entries into a `## [X.Y.Z] - YYYY-MM-DD`
+   section, leaving an empty `Unreleased` section above it.
+4. Update the comparison links at the bottom of `CHANGELOG.md`.
+5. Land these changes before creating the annotated `vX.Y.Z` tag.
+
+Pushing the tag runs the release workflow. The workflow verifies that the tag,
+`MODULE.bazel`, and changelog version agree, lets GitHub generate the release
+notes, and publishes the release to the Bazel Central Registry.
 
 ## Contributor License Agreement ("CLA")
 
